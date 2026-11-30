@@ -1,0 +1,7 @@
+# Tooling and agent state, not part of the site
+.agentsroom/
+.claude/
+.mcp.json
+.hallmark/
+**/.hallmark/
+__pycache__/
