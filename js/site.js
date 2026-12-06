@@ -3,7 +3,7 @@
  * its buttons fall back to the Contact page and the booking card says nothing was sent.
  */
 const CLINIC = {
-  whatsapp: '201559151933', // 0155 915 1933, the booking WhatsApp
+  whatsapp: '201005183943', // +20 100 518 3943 (0100 518 3943), the booking WhatsApp
   phone: '20222407943'      // 02 2240 7943, Heliopolis: the number every "Call" button dials
 };
 

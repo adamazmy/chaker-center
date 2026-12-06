@@ -24,7 +24,7 @@ MARK_PATHS = '<path d="M51.15 15.93 C50.84 15.64 49.91 14.75 49.26 14.21 C48.60 
 MARK = f'<svg class="mark" viewBox="0 0 64 64" aria-hidden="true">{MARK_PATHS}</svg>'
 
 # Clinic facts, as the clinic sent them
-WA_DISPLAY = '0155 915 1933'
+WA_DISPLAY = '+20 100 518 3943'
 INSTAGRAM = 'https://www.instagram.com/dr_ghadamokhtar/'
 EMAIL = 'ghadamokh@gmail.com'
 def tel(n): return '+20' + n[1:]
@@ -44,7 +44,7 @@ RESULTS = [('case1', 800), ('case2', 1500), ('case3', 500)]
 def ic(name):
     return f'<svg class="icon" viewBox="0 0 24 24" aria-hidden="true">{ICONS[name]}</svg>'
 
-PHOTO_IMG = '<img src="https://upload.wikimedia.org/wikipedia/commons/thumb/7/75/The_Stethoscope%2C_Peru.jpg/1280px-The_Stethoscope%2C_Peru.jpg" srcset="https://upload.wikimedia.org/wikipedia/commons/thumb/7/75/The_Stethoscope%2C_Peru.jpg/960px-The_Stethoscope%2C_Peru.jpg 960w, https://upload.wikimedia.org/wikipedia/commons/thumb/7/75/The_Stethoscope%2C_Peru.jpg/1280px-The_Stethoscope%2C_Peru.jpg 1280w, https://upload.wikimedia.org/wikipedia/commons/thumb/7/75/The_Stethoscope%2C_Peru.jpg/1920px-The_Stethoscope%2C_Peru.jpg 1920w" sizes="(min-width: 60rem) 40vw, 100vw" width="4113" height="2742" alt="{alt}" loading="lazy" style="object-position: 50% 45%">'
+PHOTO_IMG = '<img src="https://images.pexels.com/photos/40594081/pexels-photo-40594081.jpeg?auto=compress&amp;cs=tinysrgb&amp;w=1280" srcset="https://images.pexels.com/photos/40594081/pexels-photo-40594081.jpeg?auto=compress&amp;cs=tinysrgb&amp;w=800 800w, https://images.pexels.com/photos/40594081/pexels-photo-40594081.jpeg?auto=compress&amp;cs=tinysrgb&amp;w=1280 1280w, https://images.pexels.com/photos/40594081/pexels-photo-40594081.jpeg?auto=compress&amp;cs=tinysrgb&amp;w=1920 1920w" sizes="(min-width: 60rem) 40vw, 100vw" width="5152" height="7728" alt="{alt}" loading="lazy" style="object-position: 50% 30%">'
 SLOT_SCRIPT = """  <script>window.hallmarkSlots = (m) => { for (const [k, v] of Object.entries(m)) { const s = document.querySelector(`[data-slot="${k}"]`); if (!s) continue; const im = new Image(); im.src = typeof v === 'string' ? v : v.src; im.alt = (typeof v === 'object' && v.alt) || s.dataset.alt || ''; s.querySelectorAll(':scope > img').forEach((o) => o.remove()); s.prepend(im); } };
 document.querySelectorAll('[data-slot] img').forEach((i) => { if (i.complete && !i.naturalWidth) i.remove(); else i.addEventListener('error', () => i.remove(), { once: true }); });</script>
 """
@@ -61,10 +61,10 @@ T['en'] = dict(
   f_about='BioFibre hair implants and skin treatments in Heliopolis and Mohandeseen, booked with one message.',
   brand_html='<span class="brand__name">Chaker<span class="brand__sub">Center</span></span>',
   f_pages='Pages', f_contact='Get in touch', f_legal='Chaker Center, Egypt. Results differ from person to person; your doctor explains what to expect at consultation.',
-  credit='Photograph: <a href="https://commons.wikimedia.org/wiki/File:The_Stethoscope,_Peru.jpg">Alex Proimos</a> (CC BY 2.0), Wikimedia Commons',
+  credit='Photograph: <a href="https://www.pexels.com/photo/40594081/">Hülya Ermiş Belek</a>, Pexels',
   hours_l='Opening hours', hours='Saturday to Wednesday, 10 am to 9 pm', closed='Closed Thursday and Friday', wa_l='WhatsApp', ig='Instagram', email_l='Email',
   branch_l='{} branch', all_numbers='Maps and every phone number', maps='Open in Google Maps', map_title='Map of the {} branch',
-  learn='Learn more', photo_alt="A doctor's hands folding a stethoscope", photo_slot_alt="A Chaker Center doctor examining a patient's scalp in the consultation room",
+  learn='Learn more', photo_alt="A specialist examining a patient's scalp under a magnifying lamp", photo_slot_alt="A Chaker Center doctor examining a patient's scalp in the consultation room",
 )
 T['ar'] = dict(
   dir='rtl', other='en', mono='ش', brand='مركز شاكر', home_label='مركز شاكر، الصفحة الرئيسية', skip='انتقل إلى المحتوى',
@@ -77,10 +77,10 @@ T['ar'] = dict(
   f_about='زراعة ألياف بيوفايبر وعلاجات البشرة في مصر الجديدة والمهندسين، والحجز برسالة واحدة.',
   brand_html='<span class="brand__name">مركز شاكر</span>',
   f_pages='الصفحات', f_contact='تواصل معنا', f_legal='مركز شاكر، مصر. تختلف النتائج من شخص لآخر، ويشرح لك طبيبك ما يمكن توقعه خلال الاستشارة.',
-  credit='الصورة: <a href="https://commons.wikimedia.org/wiki/File:The_Stethoscope,_Peru.jpg" lang="en">Alex Proimos</a> (CC BY 2.0)، ويكيميديا كومنز',
+  credit='الصورة: <a href="https://www.pexels.com/photo/40594081/" lang="en">Hülya Ermiş Belek</a>، بيكسلز',
   hours_l='مواعيد العمل', hours='من السبت إلى الأربعاء، من ١٠ صباحًا حتى ٩ مساءً', closed='الخميس والجمعة إجازة', wa_l='واتساب', ig='إنستجرام', email_l='البريد الإلكتروني',
   branch_l='فرع {}', all_numbers='الخرائط وكل أرقام الهاتف', maps='افتح في خرائط جوجل', map_title='خريطة فرع {}',
-  learn='اعرف المزيد', photo_alt='يدا طبيب تطويان سماعة طبية', photo_slot_alt='طبيب في مركز شاكر يفحص فروة رأس مريض في غرفة الاستشارة',
+  learn='اعرف المزيد', photo_alt='أخصائي يفحص فروة رأس مريض تحت عدسة مكبّرة مضيئة', photo_slot_alt='طبيب في مركز شاكر يفحص فروة رأس مريض في غرفة الاستشارة',
 )
 
 # Treatments
