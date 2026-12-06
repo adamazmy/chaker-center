@@ -3,6 +3,9 @@
 {
   "name": "chaker-center",
   "compatibility_date": "2026-11-01",
+  // Served only at chakercenter.com and www.chakercenter.com: no workers.dev or preview addresses
+  "workers_dev": false,
+  "preview_urls": false,
   "assets": {
     "directory": "./",
     // /services.html is served at /services, matching the canonical links the build writes
