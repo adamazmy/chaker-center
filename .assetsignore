@@ -1,0 +1,21 @@
+# Files Cloudflare must not publish (same syntax as .gitignore)
+.git
+.gitignore
+.assetsignore
+wrangler.jsonc
+README.md
+
+# Tooling and agent state
+.agentsroom
+.claude
+.hallmark
+.mcp.json
+__pycache__
+.wrangler
+
+# Not part of the site
+_build
+brand
+docs
+v1
+v2

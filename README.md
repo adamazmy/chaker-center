@@ -42,3 +42,5 @@ Plain static site: no build step is needed to host it.
 - `v1/`, `v2/`: earlier design versions, kept for reference
 
 To preview locally: `python -m http.server 5173`, then open http://localhost:5173.
+
+Before going live, set `SITE_URL` at the top of `_build/build.py` to the site's address (for example `https://chakercenter.com`) and run the build again. That turns on the link-preview image for WhatsApp and social media, the canonical links, and writes `sitemap.xml` and `robots.txt`. Deploy only the site itself: leave out `v1/`, `v2/`, `docs/`, `brand/` and `_build/`.

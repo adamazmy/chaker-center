@@ -5,3 +5,6 @@
 .hallmark/
 **/.hallmark/
 __pycache__/
+
+# Cloudflare deploy tool cache
+.wrangler/

@@ -1,0 +1,11 @@
+// Cloudflare deployment: the site is plain static files served from the repository root.
+// .assetsignore lists what stays off the live site.
+{
+  "name": "chaker-center",
+  "compatibility_date": "2026-11-01",
+  "assets": {
+    "directory": "./",
+    // /services.html is served at /services, matching the canonical links the build writes
+    "html_handling": "auto-trailing-slash"
+  }
+}

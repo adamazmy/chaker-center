@@ -39,19 +39,59 @@ BRANCHES = [
        map='Sphinx Square, Mohandessin, Giza, Egypt',
        phones=['0233038106', '01225330135', '01065886108']),
 ]
+# The live address, without a trailing slash, e.g. 'https://chakercenter.com'.
+# Empty until the domain is chosen. Once set, every page gets its canonical link,
+# full-address language links and the link-preview image, and the build writes
+# sitemap.xml and robots.txt.
+SITE_URL = ''
+PAGES = []
+
+def page_url(lang, slug):
+    path = ('ar/' if lang == 'ar' else '') + ('' if slug == 'index.html' else slug[:-len('.html')])
+    return f'{SITE_URL}/{path}'
+
+def share_meta(t, lang, slug, title, desc):
+    """Link-preview tags (WhatsApp, Facebook, X) and, with SITE_URL, canonical links."""
+    other = t['other']
+    tags = [
+        '<meta property="og:type" content="website">',
+        f'<meta property="og:site_name" content="{esc(t["brand"])}">',
+        f'<meta property="og:title" content="{esc(title)}">',
+        f'<meta property="og:description" content="{esc(desc)}">',
+        f'<meta property="og:locale" content="{t["og_locale"]}">',
+        f'<meta property="og:locale:alternate" content="{T[other]["og_locale"]}">',
+        '<meta name="twitter:card" content="summary_large_image">',
+    ]
+    if SITE_URL:
+        tags += [
+            f'<link rel="canonical" href="{page_url(lang, slug)}">',
+            f'<link rel="alternate" hreflang="{lang}" href="{page_url(lang, slug)}">',
+            f'<link rel="alternate" hreflang="{other}" href="{page_url(other, slug)}">',
+            f'<link rel="alternate" hreflang="x-default" href="{page_url("en", slug)}">',
+            f'<meta property="og:url" content="{page_url(lang, slug)}">',
+            f'<meta property="og:image" content="{SITE_URL}/img/share-{lang}.jpg">',
+            '<meta property="og:image:width" content="1200">',
+            '<meta property="og:image:height" content="630">',
+            f'<meta property="og:image:alt" content="{esc(t["share_alt"])}">',
+        ]
+    else:
+        alt_href = ('../' if lang == 'ar' else 'ar/') + slug
+        tags.append(f'<link rel="alternate" hreflang="{other}" href="{alt_href}">')
+    return '\n  '.join(tags)
+
 RESULTS = [('case1', 800), ('case2', 1500), ('case3', 500)]
 
 def ic(name):
     return f'<svg class="icon" viewBox="0 0 24 24" aria-hidden="true">{ICONS[name]}</svg>'
 
-PHOTO_IMG = '<img src="https://images.pexels.com/photos/40594081/pexels-photo-40594081.jpeg?auto=compress&amp;cs=tinysrgb&amp;w=1280" srcset="https://images.pexels.com/photos/40594081/pexels-photo-40594081.jpeg?auto=compress&amp;cs=tinysrgb&amp;w=800 800w, https://images.pexels.com/photos/40594081/pexels-photo-40594081.jpeg?auto=compress&amp;cs=tinysrgb&amp;w=1280 1280w, https://images.pexels.com/photos/40594081/pexels-photo-40594081.jpeg?auto=compress&amp;cs=tinysrgb&amp;w=1920 1920w" sizes="(min-width: 60rem) 40vw, 100vw" width="5152" height="7728" alt="{alt}" loading="lazy" style="object-position: 50% 30%">'
-SLOT_SCRIPT = """  <script>window.hallmarkSlots = (m) => { for (const [k, v] of Object.entries(m)) { const s = document.querySelector(`[data-slot="${k}"]`); if (!s) continue; const im = new Image(); im.src = typeof v === 'string' ? v : v.src; im.alt = (typeof v === 'object' && v.alt) || s.dataset.alt || ''; s.querySelectorAll(':scope > img').forEach((o) => o.remove()); s.prepend(im); } };
+PHOTO_IMG = '<picture><source type="image/webp" srcset="{pre}img/photos/scalp-exam-800.webp 800w, {pre}img/photos/scalp-exam-1280.webp 1280w, {pre}img/photos/scalp-exam-1920.webp 1920w" sizes="(min-width: 60rem) 40vw, 100vw"><img src="{pre}img/photos/scalp-exam-1280.jpg" srcset="{pre}img/photos/scalp-exam-800.jpg 800w, {pre}img/photos/scalp-exam-1280.jpg 1280w" sizes="(min-width: 60rem) 40vw, 100vw" width="5152" height="7728" alt="{alt}" loading="lazy" style="object-position: 50% 30%"></picture>'
+SLOT_SCRIPT = """  <script>window.hallmarkSlots = (m) => { for (const [k, v] of Object.entries(m)) { const s = document.querySelector(`[data-slot="${k}"]`); if (!s) continue; const im = new Image(); im.src = typeof v === 'string' ? v : v.src; im.alt = (typeof v === 'object' && v.alt) || s.dataset.alt || ''; s.querySelectorAll(':scope > img, :scope > picture').forEach((o) => o.remove()); s.prepend(im); } };
 document.querySelectorAll('[data-slot] img').forEach((i) => { if (i.complete && !i.naturalWidth) i.remove(); else i.addEventListener('error', () => i.remove(), { once: true }); });</script>
 """
 
 T = {}
 T['en'] = dict(
-  dir='ltr', other='ar', mono='C', brand='Chaker Center', home_label='Chaker Center, home', skip='Skip to content',
+  dir='ltr', other='ar', og_locale='en_GB', share_alt='Chaker Center: BioFibre hair, set strand by strand', mono='C', brand='Chaker Center', home_label='Chaker Center, home', skip='Skip to content',
   fonts='<link rel="preconnect" href="https://api.fontshare.com">\n  <link rel="preconnect" href="https://fonts.googleapis.com">\n  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>\n  <link href="https://api.fontshare.com/v2/css?f[]=gambetta@400&display=swap" rel="stylesheet">\n  <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600&display=swap" rel="stylesheet">',
   nav=[('index.html', 'Home'), ('services.html', 'Services'), ('clinic.html', 'About us'), ('faq.html', 'FAQ'), ('contact.html', 'Contact')],
   lang_label='العربية', lang_attr='ar', menu='Menu',
@@ -67,7 +107,7 @@ T['en'] = dict(
   learn='Learn more', photo_alt="A specialist examining a patient's scalp under a magnifying lamp", photo_slot_alt="A Chaker Center doctor examining a patient's scalp in the consultation room",
 )
 T['ar'] = dict(
-  dir='rtl', other='en', mono='ش', brand='مركز شاكر', home_label='مركز شاكر، الصفحة الرئيسية', skip='انتقل إلى المحتوى',
+  dir='rtl', other='en', og_locale='ar_EG', share_alt='مركز شاكر: شعر بيوفايبر، يُزرع شعرةً شعرة', mono='ش', brand='مركز شاكر', home_label='مركز شاكر، الصفحة الرئيسية', skip='انتقل إلى المحتوى',
   fonts='<link rel="preconnect" href="https://fonts.googleapis.com">\n  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>\n  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;600&family=Noto+Naskh+Arabic:wght@500&display=swap" rel="stylesheet">',
   nav=[('index.html', 'الرئيسية'), ('services.html', 'خدماتنا'), ('clinic.html', 'من نحن'), ('faq.html', 'الأسئلة الشائعة'), ('contact.html', 'تواصل معنا')],
   lang_label='English', lang_attr='en', menu='القائمة',
@@ -261,8 +301,8 @@ def footer(t, lang, page, credit):
 
 def page(lang, slug, title, desc, body, credit=False, slots=False):
     t = T[lang]
-    alt_href = ('../' if lang == 'ar' else 'ar/') + slug
     pre = '../' if lang == 'ar' else ''
+    PAGES.append((lang, slug))
     doc = f'''<!doctype html>
 <html lang="{lang}" dir="{t['dir']}">
 <head>
@@ -270,7 +310,7 @@ def page(lang, slug, title, desc, body, credit=False, slots=False):
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{title}</title>
   <meta name="description" content="{esc(desc)}">
-  <link rel="alternate" hreflang="{t['other']}" href="{alt_href}">
+  {share_meta(t, lang, slug, title, desc)}
   {t['fonts']}
   <link rel="icon" type="image/svg+xml" href="{pre}img/mark.svg">
   <link rel="stylesheet" href="{pre}css/site.css">
@@ -431,7 +471,7 @@ def home(lang):
     <section class="section porcelain" aria-labelledby="bio">
       <div class="container feature">
         <figure class="arch" data-slot="consultation" data-alt="{esc(t['photo_slot_alt'])}">
-          {PHOTO_IMG.format(alt=esc(t['photo_alt']))}
+          {PHOTO_IMG.format(alt=esc(t['photo_alt']), pre=pre)}
         </figure>
         <div class="feature__text">
           <h2 id="bio">{c['f_h2']}</h2>
@@ -861,3 +901,19 @@ def contact(lang):
 
 for lang in ('en', 'ar'):
     home(lang); services(lang); about(lang); faq(lang); contact(lang)
+
+def write(name, text):
+    with open(os.path.join(OUT, name), 'w', encoding='utf-8', newline='\n') as f:
+        f.write(text)
+    print('wrote', name)
+
+if SITE_URL:
+    urls = []
+    for lang, slug in PAGES:
+        other = T[lang]['other']
+        urls.append(f'  <url><loc>{page_url(lang, slug)}</loc>'
+                    f'<xhtml:link rel="alternate" hreflang="{lang}" href="{page_url(lang, slug)}"/>'
+                    f'<xhtml:link rel="alternate" hreflang="{other}" href="{page_url(other, slug)}"/></url>')
+    head = '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">\n'
+    write('sitemap.xml', head + '\n'.join(urls) + '\n</urlset>\n')
+    write('robots.txt', f'User-agent: *\nAllow: /\n\nSitemap: {SITE_URL}/sitemap.xml\n')
