@@ -43,7 +43,7 @@ BRANCHES = [
 # Empty until the domain is chosen. Once set, every page gets its canonical link,
 # full-address language links and the link-preview image, and the build writes
 # sitemap.xml and robots.txt.
-SITE_URL = ''
+SITE_URL = 'https://chakercenter.com'
 PAGES = []
 
 def page_url(lang, slug):
