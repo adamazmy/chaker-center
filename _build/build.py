@@ -1,5 +1,5 @@
 # Builds the Chaker Center static pages (EN + AR) into C:/Dev/WebDesign
-import os, re, html, base64, hashlib, urllib.parse
+import os, re, json, html, base64, hashlib, urllib.parse
 OUT = r"C:/Dev/WebDesign"
 
 ICONS = {
@@ -24,6 +24,7 @@ MARK_PATHS = '<path d="M51.15 15.93 C50.84 15.64 49.91 14.75 49.26 14.21 C48.60 
 MARK = f'<svg class="mark" viewBox="0 0 64 64" aria-hidden="true">{MARK_PATHS}</svg>'
 
 # Clinic facts, as the clinic sent them
+WA_NUMBER = '01005183943'  # the booking WhatsApp; js/site.js holds the same number for the buttons
 WA_DISPLAY = '+20 100 518 3943'
 INSTAGRAM = 'https://www.instagram.com/dr_ghadamokhtar/'
 EMAIL = 'ghadamokh@gmail.com'
@@ -78,6 +79,64 @@ def share_meta(t, lang, slug, title, desc):
         alt_href = ('../' if lang == 'ar' else 'ar/') + slug
         tags.append(f'<link rel="alternate" hreflang="{other}" href="{alt_href}">')
     return '\n  '.join(tags)
+
+def structured_data(lang):
+    """schema.org JSON-LD for the home pages: the clinic, its two branches, treatments and doctors.
+    The @ids are shared by both languages, so search engines read them as one clinic."""
+    if not SITE_URL:
+        return ''
+    ar = lang == 'ar'
+    org_id = f'{SITE_URL}/#clinic'
+    hours = [{'@type': 'OpeningHoursSpecification',
+              'dayOfWeek': ['Saturday', 'Sunday', 'Monday', 'Tuesday', 'Wednesday'],
+              'opens': '10:00', 'closes': '21:00'}]
+    cities = {'heliopolis': ('القاهرة' if ar else 'Cairo'), 'mohandeseen': ('الجيزة' if ar else 'Giza')}
+    branches = [{
+        '@type': 'MedicalClinic',
+        '@id': f'{SITE_URL}/#{b["id"]}',
+        'name': f'{T[lang]["brand"]}، {b["name_ar"]}' if ar else f'Chaker Center, {b["name_en"]}',
+        'parentOrganization': {'@id': org_id},
+        'url': page_url(lang, 'contact.html'),
+        'telephone': tel(b['phones'][0]),
+        'address': {'@type': 'PostalAddress', 'streetAddress': b['addr_ar' if ar else 'addr_en'],
+                    'addressLocality': cities[b['id']], 'addressCountry': 'EG'},
+        'hasMap': 'https://www.google.com/maps/search/?api=1&query=' + urllib.parse.quote(b['map']),
+        'openingHoursSpecification': hours,
+        'medicalSpecialty': 'Dermatology',
+    } for b in BRANCHES]
+    clinic = {
+        '@type': 'MedicalClinic',
+        '@id': org_id,
+        'name': T[lang]['brand'],
+        'alternateName': ['مركز شاكر', 'Chaker Clinic', 'Shaker Center'] if not ar else ['Chaker Center', 'Chaker Clinic', 'Shaker Center'],
+        'url': page_url(lang, 'index.html'),
+        'logo': f'{SITE_URL}/img/mark.svg',
+        'image': f'{SITE_URL}/img/share-{lang}.jpg',
+        'description': HOME[lang]['desc'],
+        'telephone': tel(WA_NUMBER),
+        'email': EMAIL,
+        'sameAs': [INSTAGRAM],
+        'medicalSpecialty': 'Dermatology',
+        'openingHoursSpecification': hours,
+        'department': branches,
+        'availableService': [{'@type': 'MedicalTherapy', 'name': tr['name_ar' if ar else 'name_en'],
+                              'url': page_url(lang, 'services.html') + '#' + tr['id']} for tr in TR],
+        'employee': [{'@type': 'Person', 'name': name, 'jobTitle': roles[0]} for name, roles in ABOUT[lang]['doctors']],
+        'contactPoint': {'@type': 'ContactPoint', 'contactType': 'reservations',
+                         'telephone': tel(WA_NUMBER), 'availableLanguage': ['Arabic', 'English']},
+    }
+    site = {
+        '@type': 'WebSite',
+        '@id': f'{SITE_URL}/#website',
+        'name': T[lang]['brand'],
+        'alternateName': clinic['alternateName'],
+        'url': page_url(lang, 'index.html'),
+        'inLanguage': lang,
+        'publisher': {'@id': org_id},
+    }
+    data = json.dumps({'@context': 'https://schema.org', '@graph': [site, clinic]}, ensure_ascii=False, indent=1)
+    data = data.replace('</', '<' + chr(92) + '/')  # never close the script element early
+    return f'<script type="application/ld+json">\n{data}\n  </script>'
 
 RESULTS = [('case1', 800), ('case2', 1500), ('case3', 500)]
 
@@ -310,7 +369,7 @@ def page(lang, slug, title, desc, body, credit=False, slots=False):
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{title}</title>
   <meta name="description" content="{esc(desc)}">
-  {share_meta(t, lang, slug, title, desc)}
+  {share_meta(t, lang, slug, title, desc)}{(chr(10) + '  ' + structured_data(lang)) if slug == 'index.html' and SITE_URL else ''}
   {t['fonts']}
   <link rel="icon" type="image/svg+xml" href="{pre}img/mark.svg">
   <link rel="stylesheet" href="{pre}css/site.css">
