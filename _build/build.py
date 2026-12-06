@@ -1,5 +1,5 @@
 # Builds the Chaker Center static pages (EN + AR) into C:/Dev/WebDesign
-import os, html, urllib.parse
+import os, re, html, base64, hashlib, urllib.parse
 OUT = r"C:/Dev/WebDesign"
 
 ICONS = {
@@ -917,3 +917,37 @@ if SITE_URL:
     head = '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">\n'
     write('sitemap.xml', head + '\n'.join(urls) + '\n</urlset>\n')
     write('robots.txt', f'User-agent: *\nAllow: /\n\nSitemap: {SITE_URL}/sitemap.xml\n')
+
+# Security headers for Cloudflare (_headers is read at deploy, never served).
+# The content security policy allows inline scripts only by their exact hash,
+# so any script injected into a page is refused by the browser.
+inline = set()
+for lang, slug in PAGES:
+    with open(os.path.join(OUT, 'ar' if lang == 'ar' else '', slug), encoding='utf-8') as f:
+        inline.update(re.findall(r'<script>(.*?)</script>', f.read(), flags=re.S))
+script_hashes = ' '.join(sorted(
+    "'sha256-" + base64.b64encode(hashlib.sha256(s.encode('utf-8')).digest()).decode() + "'" for s in inline))
+CSP = '; '.join([
+    "default-src 'self'",
+    f"script-src 'self' {script_hashes}",
+    "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com https://api.fontshare.com",
+    "font-src https://fonts.gstatic.com https://cdn.fontshare.com",
+    "img-src 'self' data:",
+    "frame-src https://www.google.com https://maps.google.com",
+    "connect-src 'self'",
+    "object-src 'none'",
+    "base-uri 'self'",
+    "form-action 'self'",
+    "frame-ancestors 'none'",
+])
+write('_headers', '\n'.join([
+    '/*',
+    '  Strict-Transport-Security: max-age=31536000; includeSubDomains',
+    f'  Content-Security-Policy: {CSP}',
+    '  X-Frame-Options: DENY',
+    '  X-Content-Type-Options: nosniff',
+    '  Referrer-Policy: strict-origin-when-cross-origin',
+    '  Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=(), usb=(), browsing-topics=()',
+    '  Cross-Origin-Opener-Policy: same-origin',
+    '',
+]))

@@ -97,7 +97,8 @@ const CLINIC = {
       show(a.dataset.sheet, 'push');
     }));
     const fromHash = () => {
-      const id = decodeURIComponent(location.hash.slice(1));
+      let id;
+      try { id = decodeURIComponent(location.hash.slice(1)); } catch { return false; } /* a malformed #... is ignored */
       if (!byId(id)) return false;
       history.replaceState(null, '', location.pathname + location.search);
       show(id, 'push');
